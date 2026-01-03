@@ -288,6 +288,12 @@ class OnPolicyAlgorithm(BaseAlgorithm):
         if iteration > 0:
             self.logger.record("time/iterations", iteration, exclude="tensorboard")
         if len(self.ep_info_buffer) > 0 and len(self.ep_info_buffer[0]) > 0:
+            for ep_info in self.ep_info_buffer:
+                for key, value in ep_info.items():
+                    if key not in ["r", "l"]:
+                        if isinstance(value, th.Tensor):
+                            value = value.item()
+                        self.logger.record(key, value)
             self.logger.record("rollout/ep_rew_mean", safe_mean([ep_info["r"] for ep_info in self.ep_info_buffer]))
             self.logger.record("rollout/ep_len_mean", safe_mean([ep_info["l"] for ep_info in self.ep_info_buffer]))
         self.logger.record("time/fps", fps)
